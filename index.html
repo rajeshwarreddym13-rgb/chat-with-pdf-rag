@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chat with PDF</title>
+  <style>
+    body { font-family: Arial; margin: 40px; }
+    #chat { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; }
+    input, button { padding: 8px; margin: 5px; }
+  </style>
+</head>
+<body>
+
+<h2>Upload PDF</h2>
+<input type="file" id="fileInput">
+<button onclick="uploadPDF()">Upload</button>
+
+<h2>Chat</h2>
+<div id="chat"></div>
+
+<input type="text" id="question" placeholder="Ask something...">
+<button onclick="ask()">Send</button>
+
+<script>
+async function uploadPDF() {
+    let file = document.getElementById("fileInput").files[0];
+    let formData = new FormData();
+    formData.append("file", file);
+
+    await fetch("http://127.0.0.1:8000/upload/", {
+        method: "POST",
+        body: formData
+    });
+
+    alert("PDF uploaded!");
+}
+
+async function ask() {
+    let q = document.getElementById("question").value;
+
+    let res = await fetch(`http://127.0.0.1:8000/ask/?query=${q}`);
+    let data = await res.json();
+
+    let chat = document.getElementById("chat");
+    chat.innerHTML += "<p><b>You:</b> " + q + "</p>";
+    chat.innerHTML += "<p><b>AI:</b> " + data.answer + "</p>";
+}
+</script>
+
+</body>
+</html>
